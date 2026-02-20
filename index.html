@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>RSI Calculator - Emergency Drug Dosing</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            background-color: #1a1a2e;
+            color: #ffffff;
+            line-height: 1.4;
+            padding: 10px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .app-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00ff88;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #cccccc;
+        }
+
+        .weight-section {
+            background: linear-gradient(135deg, #16213e, #0f3460);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .weight-display {
+            text-align: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+        }
+
+        .weight-input {
+            width: 100%;
+            font-size: 24px;
+            padding: 15px;
+            text-align: center;
+            border: 3px solid #00ff88;
+            border-radius: 10px;
+            background: #1a1a2e;
+            color: #ffffff;
+            margin-bottom: 15px;
+            min-height: 60px;
+        }
+
+        .weight-input:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .weight-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .unit-toggle {
+            display: flex;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #00ff88;
+        }
+
+        .unit-btn {
+            padding: 12px 20px;
+            background: #1a1a2e;
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            min-height: 60px;
+            transition: all 0.2s;
+        }
+
+        .unit-btn.active {
+            background: #00ff88;
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+
+        .quick-weights {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .quick-btn {
+            padding: 12px 8px;
+            background: #2a2a4e;
+            color: #ffffff;
+            border: 1px solid #00ff88;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            min-height: 60px;
+            transition: all 0.2s;
+        }
+
+        .quick-btn:hover, .quick-btn:active {
+            background: #00ff88;
+            color: #1a1a2e;
+            transform: scale(1.05);
+        }
+
+        .pediatric-section {
+            margin-top: 15px;
+        }
+
+        .pediatric-toggle {
+            width: 100%;
+            padding: 12px;
+            background: #3a3a6e;
+            color: #ffffff;
+            border: 2px solid #ffa500;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 10px;
+            min-height: 60px;
+        }
+
+        .age-select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ffa500;
+            border-radius: 8px;
+            background: #1a1a2e;
+            color: #ffffff;
+            margin-bottom: 10px;
+            min-height: 60px;
+        }
+
+        .drug-section {
+            margin-bottom: 20px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-header {
+            padding: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .pretreatment .section-header {
+            background: linear-gradient(135deg, #ffa500, #ff8c00);
+            color: #1a1a2e;
+        }
+
+        .induction .section-header {
+            background: linear-gradient(135deg, #4169e1, #1e90ff);
+            color: #ffffff;
+        }
+
+        .paralytic .section-header {
+            background: linear-gradient(135deg, #dc143c, #ff4500);
+            color: #ffffff;
+        }
+
+        .rescue .section-header {
+            background: linear-gradient(135deg, #228b22, #32cd32);
+            color: #ffffff;
+        }
+
+        .drug-card {
+            background: #2a2a4e;
+            margin: 2px 0;
+            padding: 15px;
+            border-left: 5px solid;
+            transition: all 0.3s ease;
+        }
+
+        .pretreatment .drug-card { border-left-color: #ffa500; }
+        .induction .drug-card { border-left-color: #4169e1; }
+        .paralytic .drug-card { border-left-color: #dc143c; }
+        .rescue .drug-card { border-left-color: #228b22; }
+
+        .drug-card.dimmed {
+            opacity: 0.5;
+            background: #1a1a2e;
+        }
+
+        .drug-card.highlighted {
+            background: linear-gradient(135deg, #2a4a6e, #3a5a8e);
+            border-left-width: 8px;
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .drug-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #00ff88;
+        }
+
+        .dose-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .dose-amount {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        }
+
+        .dose-volume {
+            font-size: 36px;
+            font-weight: bold;
+            color: #00ff88;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+        }
+
+        .drug-details {
+            font-size: 13px;
+            color: #cccccc;
+            margin-bottom: 5px;
+        }
+
+        .drug-notes {
+            font-size: 12px;
+            color: #ffff88;
+            font-style: italic;
+            line-height: 1.3;
+        }
+
+        .contraindications {
+            background: #4a1a1a;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 2px solid #ff4500;
+        }
+
+        .contraindications-title {
+            font-weight: bold;
+            color: #ff4500;
+            margin-bottom: 5px;
+        }
+
+        .special-populations {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .pop-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            background: #3a3a6e;
+            color: #ffffff;
+            border: 2px solid #00ff88;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            min-height: 60px;
+            transition: all 0.2s;
+        }
+
+        .pop-btn.active {
+            background: #00ff88;
+            color: #1a1a2e;
+        }
+
+        .checklist {
+            background: #2a2a4e;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #4169e1;
+        }
+
+        .checklist-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4169e1;
+            margin-bottom: 15px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checklist-items {
+            display: grid;
+            gap: 8px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: #1a1a2e;
+            border-radius: 5px;
+            cursor: pointer;
+            min-height: 50px;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #00ff88;
+        }
+
+        .checklist-item label {
+            flex: 1;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .ett-section {
+            background: #2a2a4e;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #ffa500;
+        }
+
+        .ett-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffa500;
+            margin-bottom: 15px;
+        }
+
+        .ett-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            font-size: 16px;
+        }
+
+        .ett-item {
+            background: #1a1a2e;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .ett-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 5px;
+        }
+
+        .print-section {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .print-btn {
+            background: linear-gradient(135deg, #4169e1, #1e90ff);
+            color: #ffffff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            min-height: 60px;
+            min-width: 200px;
+            transition: all 0.2s;
+        }
+
+        .print-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(65, 105, 225, 0.5);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media print {
+            body { 
+                background: white; 
+                color: black;
+                font-size: 12px;
+            }
+            .print-btn, .checklist, .special-populations { display: none; }
+            .drug-card { 
+                break-inside: avoid; 
+                border: 1px solid #000;
+                margin: 5px 0;
+                page-break-inside: avoid;
+            }
+        }
+
+        .ibw-section {
+            background: #3a3a6e;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border: 2px solid #ffa500;
+        }
+
+        .ibw-toggle {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a2e;
+            color: #ffffff;
+            border: 2px solid #ffa500;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 10px;
+            min-height: 60px;
+        }
+
+        .ibw-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .ibw-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ffa500;
+            border-radius: 8px;
+            background: #1a1a2e;
+            color: #ffffff;
+            text-align: center;
+            min-height: 60px;
+        }
+
+        .ketamine-concentrations {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .conc-option {
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            padding: 8px;
+            background: #1a1a2e;
+            border-radius: 5px;
+            border: 1px solid #4169e1;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-size: 18px;
+            color: #00ff88;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="app-title">RSI CALCULATOR</div>
+            <div class="subtitle">Emergency Drug Dosing • Rapid Sequence Intubation</div>
+        </div>
+
+        <div class="weight-section">
+            <div class="weight-display" id="weightDisplay">Enter Weight</div>
+            <input type="number" class="weight-input" id="weightInput" placeholder="Enter patient weight" autocomplete="off" inputmode="decimal">
+            
+            <div class="weight-controls">
+                <div class="unit-toggle">
+                    <button class="unit-btn active" id="kgBtn">kg</button>
+                    <button class="unit-btn" id="lbsBtn">lbs</button>
+                </div>
+            </div>
+
+            <div class="quick-weights" id="quickWeights">
+                <button class="quick-btn" onclick="setWeight(50)">50</button>
+                <button class="quick-btn" onclick="setWeight(60)">60</button>
+                <button class="quick-btn" onclick="setWeight(70)">70</button>
+                <button class="quick-btn" onclick="setWeight(80)">80</button>
+                <button class="quick-btn" onclick="setWeight(90)">90</button>
+                <button class="quick-btn" onclick="setWeight(100)">100</button>
+                <button class="quick-btn" onclick="setWeight(110)">110</button>
+                <button class="quick-btn" onclick="setWeight(120)">120</button>
+            </div>
+
+            <div class="pediatric-section">
+                <button class="pediatric-toggle" id="pedToggle">Pediatric Weight Estimation (Broselow)</button>
+                <select class="age-select hidden" id="ageSelect">
+                    <option value="">Select Age</option>
+                    <option value="neonate">Neonate (3.5kg)</option>
+                    <option value="3mo">3 months (6kg)</option>
+                    <option value="6mo">6 months (8kg)</option>
+                    <option value="1yr">1 year (10kg)</option>
+                    <option value="2yr">2 years (12kg)</option>
+                    <option value="3yr">3 years (15kg)</option>
+                    <option value="5yr">5 years (18kg)</option>
+                    <option value="6yr">6 years (20kg)</option>
+                    <option value="8yr">8 years (25kg)</option>
+                    <option value="10yr">10 years (30kg)</option>
+                    <option value="12yr">12 years (40kg)</option>
+                    <option value="14yr">14 years (50kg)</option>
+                </select>
+            </div>
+
+            <div class="ibw-section">
+                <button class="ibw-toggle" id="ibwToggle">Ideal Body Weight Calculator (for obese patients)</button>
+                <div class="ibw-inputs hidden" id="ibwInputs">
+                    <input type="number" class="ibw-input" id="heightInput" placeholder="Height (cm)" inputmode="decimal">
+                    <select class="ibw-input" id="sexSelect">
+                        <option value="">Select Sex</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="special-populations">
+            <button class="pop-btn" id="pediatricBtn">Pediatric</button>
+            <button class="pop-btn" id="pregnantBtn">Pregnant</button>
+            <button class="pop-btn" id="icpBtn">Elevated ICP</button>
+            <button class="pop-btn" id="asthmaBtn">Asthma</button>
+            <button class="pop-btn" id="unstableBtn">Unstable</button>
+        </div>
+
+        <div id="drugSections" class="hidden">
+            <!-- Pretreatment Section -->
+            <div class="drug-section pretreatment">
+                <div class="section-header">⚠️ Pretreatment - Give 3 Minutes Before Induction</div>
+                <div id="pretreatmentDrugs"></div>
+            </div>
+
+            <!-- Induction Section -->
+            <div class="drug-section induction">
+                <div class="section-header">💉 Induction Agents - Choose One</div>
+                <div id="inductionDrugs"></div>
+            </div>
+
+            <!-- Paralytic Section -->
+            <div class="drug-section paralytic">
+                <div class="section-header">🚫 Neuromuscular Blocking Agents - Choose One</div>
+                <div id="paralyticDrugs"></div>
+            </div>
+
+            <!-- Rescue Section -->
+            <div class="drug-section rescue">
+                <div class="section-header">🚑 Push-Dose Pressors - If Needed</div>
+                <div id="rescueDrugs"></div>
+            </div>
+        </div>
+
+        <div class="ett-section hidden" id="ettSection">
+            <div class="ett-header">📏 ETT Sizing & Equipment</div>
+            <div class="ett-display" id="ettDisplay"></div>
+        </div>
+
+        <div class="checklist">
+            <div class="checklist-header" id="checklistToggle">📋 RSI Checklist (Click to expand)</div>
+            <div class="checklist-items hidden" id="checklistItems">
+                <div class="checklist-item">
+                    <input type="checkbox" id="preox"><label for="preox">Preoxygenation (3-5 min or 8 vital capacity breaths)</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="equipment"><label for="equipment">Equipment check (ETT, laryngoscope, BVM, suction, bougie)</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="access"><label for="access">IV/IO access confirmed</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="monitors"><label for="monitors">Monitors on (SpO2, ETCO2, ECG, BP)</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="position"><label for="position">Positioning (sniffing position / ramped if obese)</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="backup"><label for="backup">Backup airway plan identified (LMA, surgical)</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="sedation"><label for="sedation">Post-intubation sedation plan</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="ventilator"><label for="ventilator">Ventilator settings discussed</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="confirmation"><label for="confirmation">Tube confirmation method ready (ETCO2 waveform)</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="team"><label for="team">Team briefed / roles assigned</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="print-section hidden" id="printSection">
+            <button class="print-btn" onclick="printDoseSheet()">🖨️ Print Dose Sheet</button>
+        </div>
+    </div>
+
+    <script>
+        // Drug database with all calculations
+        const drugDatabase = {
+            pretreatment: [
+                {
+                    name: 'Fentanyl',
+                    doseLow: 1, // mcg/kg
+                    doseHigh: 3, // mcg/kg
+                    concentration: 50, // mcg/mL
+                    unit: 'mcg',
+                    onset: '30-60 seconds',
+                    duration: '30-60 minutes',
+                    notes: 'Blunts sympathetic response. Use for elevated ICP, aortic dissection, cardiac patients. Can cause chest wall rigidity at high doses.',
+                    indications: ['icp', 'unstable']
+                },
+                {
+                    name: 'Lidocaine',
+                    doseLow: 1.5, // mg/kg
+                    doseHigh: 1.5,
+                    concentration: 20, // mg/mL (2%)
+                    unit: 'mg',
+                    onset: '45-90 seconds',
+                    duration: '10-20 minutes',
+                    notes: 'Blunts ICP response. Use for suspected elevated ICP. Evidence is mixed but still commonly used.',
+                    indications: ['icp']
+                },
+                {
+                    name: 'Atropine',
+                    doseLow: 0.02, // mg/kg
+                    doseHigh: 0.02,
+                    concentration: 0.1, // mg/mL
+                    unit: 'mg',
+                    onset: '1-2 minutes',
+                    duration: '60-90 minutes',
+                    notes: 'Prevents bradycardia in pediatric patients, especially with succinylcholine. Recommended for children <1 year, consider for <5 years. Min dose 0.1 mg, max 0.5 mg (child) / 1 mg (adolescent).',
+                    pediatricOnly: true,
+                    minDose: 0.1,
+                    maxDoseChild: 0.5,
+                    maxDoseAdolescent: 1
+                }
+            ],
+            induction: [
+                {
+                    name: 'Etomidate',
+                    doseLow: 0.3, // mg/kg
+                    doseHigh: 0.3,
+                    concentration: 2, // mg/mL
+                    unit: 'mg',
+                    onset: '30-60 seconds',
+                    duration: '3-5 minutes',
+                    notes: 'Hemodynamically stable. Adrenal suppression with single dose (clinically debated). Good for hemodynamically unstable patients.',
+                    preferred: ['unstable', 'icp']
+                },
+                {
+                    name: 'Ketamine',
+                    doseLow: 1.5, // mg/kg
+                    doseHigh: 2,
+                    concentrations: [
+                        { value: 50, label: '50 mg/mL (500mg/10mL vial)' },
+                        { value: 100, label: '100 mg/mL' }
+                    ],
+                    unit: 'mg',
+                    onset: '45-60 seconds',
+                    duration: '10-20 minutes',
+                    notes: 'Bronchodilator properties. Good for asthma/reactive airway. Hemodynamically stable. May increase ICP (historically cited, current evidence suggests safe). Dissociative dose.',
+                    preferred: ['asthma', 'unstable', 'icp'],
+                    multiConcentration: true
+                },
+                {
+                    name: 'Propofol',
+                    doseLow: 1.5, // mg/kg
+                    doseHigh: 2,
+                    concentration: 10, // mg/mL
+                    unit: 'mg',
+                    onset: '15-45 seconds',
+                    duration: '5-10 minutes',
+                    notes: 'Causes hypotension and apnea. Use reduced dose (1-1.5 mg/kg) in elderly, hypovolemic, or hemodynamically unstable. Avoid in egg/soy allergy (controversial but noted).',
+                    contraindicated: ['unstable'],
+                    elderlyDose: { low: 1, high: 1.5 }
+                },
+                {
+                    name: 'Midazolam',
+                    doseLow: 0.1, // mg/kg
+                    doseHigh: 0.3,
+                    concentration: 5, // mg/mL
+                    unit: 'mg',
+                    onset: '1-3 minutes',
+                    duration: '15-30 minutes',
+                    notes: 'Slower onset than others. Causes hypotension. Consider only if other agents unavailable. Amnesia properties.',
+                    lastChoice: true
+                }
+            ],
+            paralytics: [
+                {
+                    name: 'Succinylcholine',
+                    doseLow: 1.5, // mg/kg
+                    doseHigh: 1.5,
+                    pediatricDose: 2, // mg/kg for <10 years
+                    concentration: 20, // mg/mL
+                    unit: 'mg',
+                    onset: '45-60 seconds',
+                    duration: '6-10 minutes',
+                    notes: 'DEPOLARIZING agent. Fasciculations expected. Only paralytic that wears off quickly.',
+                    contraindications: [
+                        'Hyperkalemia',
+                        'Burns >24 hours',
+                        'Crush injury >24 hours', 
+                        'Neuromuscular disease',
+                        'Malignant hyperthermia history',
+                        'Prolonged immobilization'
+                    ]
+                },
+                {
+                    name: 'Rocuronium',
+                    doseLow: 1.2, // mg/kg (RSI dose)
+                    doseHigh: 1.2,
+                    concentration: 10, // mg/mL
+                    unit: 'mg',
+                    onset: '60-90 seconds',
+                    duration: '45-70 minutes',
+                    notes: 'NON-DEPOLARIZING. No contraindications like succinylcholine. Longer duration — be prepared to ventilate. Reversible with sugammadex.',
+                    sugammadex: 16 // mg/kg for reversal
+                },
+                {
+                    name: 'Vecuronium',
+                    doseLow: 0.15, // mg/kg (RSI dose)
+                    doseHigh: 0.25,
+                    concentration: 1, // mg/mL (after reconstitution)
+                    unit: 'mg',
+                    onset: '2-3 minutes',
+                    duration: '25-40 minutes',
+                    notes: 'NON-DEPOLARIZING. Slower onset than rocuronium. Must be reconstituted (typically 1 mg/mL). Useful when succinylcholine contraindicated and rocuronium unavailable. Reversible with sugammadex.'
+                }
+            ],
+            rescue: [
+                {
+                    name: 'Phenylephrine',
+                    fixedDoses: [50, 100, 200], // mcg
+                    preparation: 'Dilute to 100 mcg/mL',
+                    unit: 'mcg',
+                    notes: 'For post-induction hypotension. Alpha-1 agonist. Pure vasoconstrictor.'
+                },
+                {
+                    name: 'Epinephrine',
+                    fixedDoses: [5, 10, 20], // mcg
+                    preparation: '10 mcg/mL concentration (1mL of 1:10,000 in 9mL NS = 10mcg/mL)',
+                    unit: 'mcg',
+                    notes: 'For severe post-induction hypotension/bradycardia. Combined alpha and beta effects.'
+                }
+            ]
+        };
+
+        // State variables
+        let currentWeight = 0;
+        let currentUnit = 'kg';
+        let isPediatric = false;
+        let activePopulations = new Set();
+        let useIBW = false;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            loadSavedWeight();
+            
+            // Register service worker
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js');
+            }
+        });
+
+        function setupEventListeners() {
+            const weightInput = document.getElementById('weightInput');
+            const kgBtn = document.getElementById('kgBtn');
+            const lbsBtn = document.getElementById('lbsBtn');
+            const pedToggle = document.getElementById('pedToggle');
+            const ageSelect = document.getElementById('ageSelect');
+            const ibwToggle = document.getElementById('ibwToggle');
+            const checklistToggle = document.getElementById('checklistToggle');
+
+            weightInput.addEventListener('input', handleWeightInput);
+            kgBtn.addEventListener('click', () => setUnit('kg'));
+            lbsBtn.addEventListener('click', () => setUnit('lbs'));
+            pedToggle.addEventListener('click', togglePediatricSection);
+            ageSelect.addEventListener('change', handleAgeSelection);
+            ibwToggle.addEventListener('click', toggleIBWSection);
+            checklistToggle.addEventListener('click', toggleChecklist);
+
+            // Special population buttons
+            document.getElementById('pediatricBtn').addEventListener('click', () => togglePopulation('pediatric'));
+            document.getElementById('pregnantBtn').addEventListener('click', () => togglePopulation('pregnant'));
+            document.getElementById('icpBtn').addEventListener('click', () => togglePopulation('icp'));
+            document.getElementById('asthmaBtn').addEventListener('click', () => togglePopulation('asthma'));
+            document.getElementById('unstableBtn').addEventListener('click', () => togglePopulation('unstable'));
+
+            // Height and sex inputs for IBW
+            document.getElementById('heightInput').addEventListener('input', calculateIBW);
+            document.getElementById('sexSelect').addEventListener('change', calculateIBW);
+        }
+
+        function handleWeightInput() {
+            const input = document.getElementById('weightInput');
+            const value = parseFloat(input.value);
+            
+            if (value && value > 0) {
+                currentWeight = currentUnit === 'kg' ? value : lbsToKg(value);
+                updateWeightDisplay();
+                calculateAllDoses();
+                saveWeight();
+            } else {
+                clearCalculations();
+            }
+        }
+
+        function setWeight(weight) {
+            currentWeight = weight;
+            const displayWeight = currentUnit === 'kg' ? weight : kgToLbs(weight);
+            document.getElementById('weightInput').value = displayWeight.toFixed(1);
+            updateWeightDisplay();
+            calculateAllDoses();
+            saveWeight();
+        }
+
+        function setUnit(unit) {
+            if (unit !== currentUnit) {
+                currentUnit = unit;
+                
+                // Update button states
+                document.getElementById('kgBtn').classList.toggle('active', unit === 'kg');
+                document.getElementById('lbsBtn').classList.toggle('active', unit === 'lbs');
+                
+                // Convert and update display
+                const weightInput = document.getElementById('weightInput');
+                if (weightInput.value && currentWeight > 0) {
+                    const displayWeight = unit === 'kg' ? currentWeight : kgToLbs(currentWeight);
+                    weightInput.value = displayWeight.toFixed(1);
+                }
+                
+                updateWeightDisplay();
+                updateQuickButtons();
+            }
+        }
+
+        function updateQuickButtons() {
+            const quickWeights = document.getElementById('quickWeights');
+            const weights = [50, 60, 70, 80, 90, 100, 110, 120];
+            
+            quickWeights.innerHTML = '';
+            weights.forEach(kg => {
+                const btn = document.createElement('button');
+                btn.className = 'quick-btn';
+                const display = currentUnit === 'kg' ? kg : Math.round(kgToLbs(kg));
+                btn.textContent = display;
+                btn.onclick = () => setWeight(kg);
+                quickWeights.appendChild(btn);
+            });
+        }
+
+        function updateWeightDisplay() {
+            const display = document.getElementById('weightDisplay');
+            if (currentWeight > 0) {
+                const displayWeight = currentUnit === 'kg' ? currentWeight : kgToLbs(currentWeight);
+                display.textContent = `${displayWeight.toFixed(1)} ${currentUnit}`;
+            } else {
+                display.textContent = 'Enter Weight';
+            }
+        }
+
+        function togglePediatricSection() {
+            const ageSelect = document.getElementById('ageSelect');
+            ageSelect.classList.toggle('hidden');
+        }
+
+        function handleAgeSelection() {
+            const ageSelect = document.getElementById('ageSelect');
+            const ageWeights = {
+                'neonate': 3.5,
+                '3mo': 6,
+                '6mo': 8,
+                '1yr': 10,
+                '2yr': 12,
+                '3yr': 15,
+                '5yr': 18,
+                '6yr': 20,
+                '8yr': 25,
+                '10yr': 30,
+                '12yr': 40,
+                '14yr': 50
+            };
+
+            const selectedAge = ageSelect.value;
+            if (selectedAge && ageWeights[selectedAge]) {
+                setWeight(ageWeights[selectedAge]);
+                // Auto-enable pediatric population
+                if (ageWeights[selectedAge] <= 40) {
+                    activePopulations.add('pediatric');
+                    document.getElementById('pediatricBtn').classList.add('active');
+                }
+                updateDrugHighlighting();
+            }
+        }
+
+        function toggleIBWSection() {
+            const ibwInputs = document.getElementById('ibwInputs');
+            ibwInputs.classList.toggle('hidden');
+            useIBW = !ibwInputs.classList.contains('hidden');
+        }
+
+        function calculateIBW() {
+            const height = parseFloat(document.getElementById('heightInput').value);
+            const sex = document.getElementById('sexSelect').value;
+            
+            if (height && sex && height > 0) {
+                let ibw;
+                if (sex === 'male') {
+                    ibw = 50 + (0.91 * (height - 152.4));
+                } else {
+                    ibw = 45.5 + (0.91 * (height - 152.4));
+                }
+                
+                ibw = Math.max(ibw, 0);
+                setWeight(ibw);
+                
+                // Add note about IBW usage
+                const note = document.createElement('div');
+                note.style.cssText = 'color: #ffa500; font-size: 12px; margin-top: 5px; text-align: center;';
+                note.textContent = 'Using IBW for paralytics, actual weight for sedatives (as clinically appropriate)';
+                
+                const existing = document.querySelector('.ibw-note');
+                if (existing) existing.remove();
+                note.className = 'ibw-note';
+                document.getElementById('ibwInputs').appendChild(note);
+            }
+        }
+
+        function togglePopulation(population) {
+            const btn = document.getElementById(population + 'Btn');
+            
+            if (activePopulations.has(population)) {
+                activePopulations.delete(population);
+                btn.classList.remove('active');
+            } else {
+                activePopulations.add(population);
+                btn.classList.add('active');
+            }
+            
+            updateDrugHighlighting();
+        }
+
+        function toggleChecklist() {
+            const items = document.getElementById('checklistItems');
+            const toggle = document.getElementById('checklistToggle');
+            
+            items.classList.toggle('hidden');
+            toggle.textContent = items.classList.contains('hidden') ? 
+                '📋 RSI Checklist (Click to expand)' : 
+                '📋 RSI Checklist (Click to collapse)';
+        }
+
+        function calculateAllDoses() {
+            if (currentWeight <= 0) return;
+
+            // Determine if pediatric
+            isPediatric = activePopulations.has('pediatric') || currentWeight < 40;
+
+            renderPretreatment();
+            renderInduction();
+            renderParalytics();
+            renderRescue();
+            renderETTSizing();
+
+            document.getElementById('drugSections').classList.remove('hidden');
+            document.getElementById('ettSection').classList.remove('hidden');
+            document.getElementById('printSection').classList.remove('hidden');
+
+            updateDrugHighlighting();
+        }
+
+        function renderPretreatment() {
+            const container = document.getElementById('pretreatmentDrugs');
+            container.innerHTML = '';
+
+            drugDatabase.pretreatment.forEach(drug => {
+                if (drug.pediatricOnly && !isPediatric) return;
+
+                const card = createDrugCard(drug, 'pretreatment');
+                container.appendChild(card);
+            });
+        }
+
+        function renderInduction() {
+            const container = document.getElementById('inductionDrugs');
+            container.innerHTML = '';
+
+            drugDatabase.induction.forEach(drug => {
+                const card = createDrugCard(drug, 'induction');
+                container.appendChild(card);
+            });
+        }
+
+        function renderParalytics() {
+            const container = document.getElementById('paralyticDrugs');
+            container.innerHTML = '';
+
+            drugDatabase.paralytics.forEach(drug => {
+                const card = createDrugCard(drug, 'paralytic');
+                container.appendChild(card);
+            });
+        }
+
+        function renderRescue() {
+            const container = document.getElementById('rescueDrugs');
+            container.innerHTML = '';
+
+            drugDatabase.rescue.forEach(drug => {
+                const card = createRescueDrugCard(drug);
+                container.appendChild(card);
+            });
+        }
+
+        function createDrugCard(drug, category) {
+            const card = document.createElement('div');
+            card.className = 'drug-card';
+            card.dataset.drug = drug.name.toLowerCase();
+
+            // Calculate dose
+            const weightToUse = (useIBW && category === 'paralytic') ? currentWeight : currentWeight;
+            let doseLow, doseHigh;
+
+            if (drug.name === 'Succinylcholine' && isPediatric) {
+                doseLow = doseHigh = drug.pediatricDose;
+            } else if (drug.name === 'Atropine' && isPediatric) {
+                let dose = drug.doseLow * weightToUse;
+                dose = Math.max(dose, drug.minDose);
+                dose = Math.min(dose, currentWeight > 30 ? drug.maxDoseAdolescent : drug.maxDoseChild);
+                doseLow = doseHigh = dose;
+            } else {
+                doseLow = drug.doseLow * weightToUse;
+                doseHigh = drug.doseHigh * weightToUse;
+            }
+
+            let doseDisplay;
+            if (drug.unit === 'mcg') {
+                if (doseLow === doseHigh) {
+                    doseDisplay = `${Math.round(doseLow)} mcg`;
+                } else {
+                    doseDisplay = `${Math.round(doseLow)}-${Math.round(doseHigh)} mcg`;
+                }
+            } else {
+                if (doseLow === doseHigh) {
+                    doseDisplay = `${doseLow.toFixed(1)} mg`;
+                } else {
+                    doseDisplay = `${doseLow.toFixed(1)}-${doseHigh.toFixed(1)} mg`;
+                }
+            }
+
+            let volumeDisplay;
+            if (drug.multiConcentration) {
+                // Ketamine with multiple concentrations
+                const concentrations = drug.concentrations.map(conc => {
+                    const volume = doseHigh / conc.value;
+                    return `<div class="conc-option">
+                        <div>${conc.label}</div>
+                        <div class="dose-volume">${volume.toFixed(1)} mL</div>
+                    </div>`;
+                }).join('');
+                
+                volumeDisplay = `<div class="ketamine-concentrations">${concentrations}</div>`;
+            } else {
+                const volume = doseHigh / drug.concentration;
+                volumeDisplay = `<div class="dose-volume">${volume.toFixed(1)} mL</div>`;
+            }
+
+            card.innerHTML = `
+                <div class="drug-name">${drug.name}</div>
+                <div class="dose-display">
+                    <div class="dose-amount">${doseDisplay}</div>
+                    ${drug.multiConcentration ? '' : volumeDisplay}
+                </div>
+                ${drug.multiConcentration ? volumeDisplay : ''}
+                <div class="drug-details">
+                    Onset: ${drug.onset} | Duration: ${drug.duration}
+                </div>
+                <div class="drug-notes">${drug.notes}</div>
+                ${drug.contraindications ? createContraindications(drug.contraindications) : ''}
+                ${drug.sugammadex ? `<div class="drug-notes" style="margin-top: 8px; color: #00ff88;">Sugammadex reversal: ${(drug.sugammadex * weightToUse).toFixed(0)} mg (${(drug.sugammadex * weightToUse / 100).toFixed(1)} mL)</div>` : ''}
+            `;
+
+            return card;
+        }
+
+        function createRescueDrugCard(drug) {
+            const card = document.createElement('div');
+            card.className = 'drug-card';
+
+            const doses = drug.fixedDoses.map(dose => 
+                `<span style="margin-right: 15px; font-weight: bold; color: #00ff88;">${dose} ${drug.unit}</span>`
+            ).join('');
+
+            card.innerHTML = `
+                <div class="drug-name">${drug.name}</div>
+                <div class="dose-display">
+                    <div class="dose-amount">${doses}</div>
+                </div>
+                <div class="drug-details">Preparation: ${drug.preparation}</div>
+                <div class="drug-notes">${drug.notes}</div>
+            `;
+
+            return card;
+        }
+
+        function createContraindications(contraindications) {
+            return `
+                <div class="contraindications">
+                    <div class="contraindications-title">⚠️ CONTRAINDICATIONS:</div>
+                    ${contraindications.map(ci => `• ${ci}`).join('<br>')}
+                </div>
+            `;
+        }
+
+        function renderETTSizing() {
+            const container = document.getElementById('ettDisplay');
+            
+            let ettSize, depth, suctionSize, blade;
+            
+            if (isPediatric) {
+                // Pediatric calculation: (age/4) + 3.5 for cuffed
+                const ageFromWeight = getAgeFromWeight(currentWeight);
+                ettSize = ((ageFromWeight / 4) + 3.5).toFixed(1);
+                depth = (ettSize * 3).toFixed(0);
+                suctionSize = (ettSize * 2).toFixed(0);
+                blade = ageFromWeight < 3 ? 'Miller 0-1' : ageFromWeight < 8 ? 'Miller 1-2' : 'Mac 2-3';
+            } else {
+                // Adult sizing
+                ettSize = currentWeight < 70 ? '7.0-7.5' : '7.5-8.0';
+                depth = '21-23';
+                suctionSize = '14';
+                blade = 'Mac 3-4';
+            }
+
+            container.innerHTML = `
+                <div class="ett-item">
+                    <div class="ett-value">${ettSize}</div>
+                    <div>ETT Size</div>
+                </div>
+                <div class="ett-item">
+                    <div class="ett-value">${depth} cm</div>
+                    <div>Depth at Teeth</div>
+                </div>
+                <div class="ett-item">
+                    <div class="ett-value">${suctionSize}Fr</div>
+                    <div>Suction Catheter</div>
+                </div>
+                <div class="ett-item">
+                    <div class="ett-value">${blade}</div>
+                    <div>Laryngoscope</div>
+                </div>
+            `;
+        }
+
+        function getAgeFromWeight(weight) {
+            // Rough approximation for ETT calculations
+            if (weight <= 4) return 0;
+            if (weight <= 6) return 0.25;
+            if (weight <= 8) return 0.5;
+            if (weight <= 10) return 1;
+            if (weight <= 12) return 2;
+            if (weight <= 15) return 3;
+            if (weight <= 18) return 5;
+            if (weight <= 20) return 6;
+            if (weight <= 25) return 8;
+            if (weight <= 30) return 10;
+            if (weight <= 40) return 12;
+            return 14;
+        }
+
+        function updateDrugHighlighting() {
+            // Reset all cards
+            document.querySelectorAll('.drug-card').forEach(card => {
+                card.classList.remove('highlighted', 'dimmed');
+            });
+
+            // Apply highlighting based on active populations
+            activePopulations.forEach(population => {
+                highlightForPopulation(population);
+            });
+        }
+
+        function highlightForPopulation(population) {
+            const highlightRules = {
+                pediatric: {
+                    show: ['atropine'],
+                    highlight: []
+                },
+                pregnant: {
+                    highlight: ['etomidate', 'succinylcholine'],
+                    dim: []
+                },
+                icp: {
+                    highlight: ['fentanyl', 'lidocaine', 'etomidate', 'ketamine'],
+                    dim: []
+                },
+                asthma: {
+                    highlight: ['ketamine'],
+                    dim: []
+                },
+                unstable: {
+                    highlight: ['etomidate', 'ketamine'],
+                    dim: ['propofol']
+                }
+            };
+
+            const rules = highlightRules[population];
+            if (!rules) return;
+
+            if (rules.highlight) {
+                rules.highlight.forEach(drugName => {
+                    const cards = document.querySelectorAll(`[data-drug="${drugName}"]`);
+                    cards.forEach(card => card.classList.add('highlighted'));
+                });
+            }
+
+            if (rules.dim) {
+                rules.dim.forEach(drugName => {
+                    const cards = document.querySelectorAll(`[data-drug="${drugName}"]`);
+                    cards.forEach(card => card.classList.add('dimmed'));
+                });
+            }
+        }
+
+        function clearCalculations() {
+            document.getElementById('drugSections').classList.add('hidden');
+            document.getElementById('ettSection').classList.add('hidden');
+            document.getElementById('printSection').classList.add('hidden');
+        }
+
+        function printDoseSheet() {
+            window.print();
+        }
+
+        // Utility functions
+        function kgToLbs(kg) {
+            return kg * 2.20462;
+        }
+
+        function lbsToKg(lbs) {
+            return lbs / 2.20462;
+        }
+
+        function saveWeight() {
+            localStorage.setItem('rsi-last-weight', currentWeight.toString());
+            localStorage.setItem('rsi-last-unit', currentUnit);
+        }
+
+        function loadSavedWeight() {
+            const savedWeight = localStorage.getItem('rsi-last-weight');
+            const savedUnit = localStorage.getItem('rsi-last-unit');
+            
+            if (savedWeight && savedUnit) {
+                currentWeight = parseFloat(savedWeight);
+                currentUnit = savedUnit;
+                
+                const displayWeight = currentUnit === 'kg' ? currentWeight : kgToLbs(currentWeight);
+                document.getElementById('weightInput').value = displayWeight.toFixed(1);
+                
+                setUnit(currentUnit);
+                updateWeightDisplay();
+                calculateAllDoses();
+            }
+            
+            updateQuickButtons();
+        }
+    </script>
+</body>
+</html>

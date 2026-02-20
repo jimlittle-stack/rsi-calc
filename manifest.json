@@ -1,0 +1,37 @@
+{
+  "name": "RSI Calculator - Emergency Drug Dosing",
+  "short_name": "RSI Calc",
+  "description": "Rapid Sequence Intubation drug dosing calculator for emergency medicine",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#1a1a2e",
+  "orientation": "portrait",
+  "categories": ["medical", "healthcare", "emergency"],
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiBmaWxsPSIjMWExYTJlIi8+CjxwYXRoIGQ9Ik0yNTYgMTAwYzg2IDAgMTU2IDcwIDE1NiAxNTZzLTcwIDE1Ni0xNTYgMTU2UzEwMCAzNDIgMTAwIDI1NlMxNzAgMTAwIDI1NiAxMDBaIiBzdHJva2U9IiMwMGZmODgiIHN0cm9rZS13aWR0aD0iOCIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNMjA2IDIwNmg0NHY0NGg0NHY0NGgtNDR2NDRoLTQ0di00NGgtNDR2LTQ0aDQ0VjIwNloiIGZpbGw9IiMwMGZmODgiLz4KPHA+Cgo8L3N2Zz4K",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjMWExYTJlIi8+CjxwYXRoIGQ9Ik05NiAzN2MzMiAwIDU5IDI2IDU5IDU5cy0yNyA1OS01OSA1OVM0NyAxMjggNDcgOTZTNjMgMzcgOTYgMzdaIiBzdHJva2U9IiMwMGZmODgiIHN0cm9rZS13aWR0aD0iNCIgZmlsbD0ibm9uZSIvPgo8cGF0aCBkPSJNNzggNzhoMTZ2MTZoMTZ2MTZIOTR2MTZIODR2LTE2SDY4VjkwaDEwVjc4WiIgZmlsbD0iIzAwZmY4OCIvPgo8L3N2Zz4K",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTQwIiBoZWlnaHQ9Ijk2MCIgdmlld0JveD0iMCAwIDU0MCA5NjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI1NDAiIGhlaWdodD0iOTYwIiBmaWxsPSIjMWExYTJlIi8+Cjx0ZXh0IHg9IjI3MCIgeT0iMTAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMDBmZjg4IiBmb250LXNpemU9IjI0IiBmb250LWZhbWlseT0iQXJpYWwiPgoKUlNJIENBTENVTEFUT1I8L3RleHQ+Cjx0ZXh0IHg9IjI3MCIgeT0iMjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIiBmb250LXNpemU9IjQ4Ij43MC4wIGtnPC90ZXh0Pgo8cmVjdCB4PSI0MCIgeT0iMjUwIiB3aWR0aD0iNDYwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjMmEyYTRlIiBzdHJva2U9IiMwMGZmODgiLz4KPHR4dCB4PSI1MCIgeT0iMzUwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZpbGw9IiNmZmE1MDAiIGZvbnQtc2l6ZT0iMTgiPkluZHVjdGlvbiBBZ2VudHM8L3RleHQ+Cjx0ZXh0IHg9IjUwIiB5PSI0NTAiIHRleHQtYW5jaG9yPSJzdGFydCIgZmlsbD0iI2RjMTQzYyIgZm9udC1zaXplPSIxOCI+UGFyYWx5dGljczwvdGV4dD4KPHR4dCB4PSI1MCIgeT0iNTUwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZpbGw9IiMyMjhiMjIiIGZvbnQtc2l6ZT0iMTgiPlJlc2N1ZTwvdGV4dD4KPC9zdmc+",
+      "sizes": "540x960",
+      "type": "image/svg+xml",
+      "form_factor": "narrow"
+    }
+  ],
+  "prefer_related_applications": false,
+  "scope": "/",
+  "id": "rsi-calculator"
+}
